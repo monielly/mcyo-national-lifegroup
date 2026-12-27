@@ -1,0 +1,107 @@
+:root {
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --ink: #1e2329;
+  --muted: #707a8a;
+  --line: #eaecef;
+  --accent: #fcd535;
+  --accent-ink: #1e2329;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topbar__logo {
+  height: 40px;
+  width: 40px;
+  object-fit: contain;
+}
+
+.topbar__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill:hover {
+  border-color: var(--accent);
+}
+
+.pill--active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.panel {
+  margin-top: 20px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.panel__title {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.panel__text {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Page background: the MCYO tiled photo behind the content, under a light veil. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(245, 245, 245, 0.92), rgba(245, 245, 245, 0.92)), url('/apili.JPG');
+  background-size: auto, 130px auto;
+  background-repeat: no-repeat, repeat;
+}
