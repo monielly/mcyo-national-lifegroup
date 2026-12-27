@@ -311,3 +311,21 @@ body::before {
     transform: rotate(360deg);
   }
 }
+
+/* The Enter button sits above the full-page loader, so its spinner shows while the page loads. */
+.age-card__button {
+  position: relative;
+  z-index: 10000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.age-card__logo {
+  width: 18px;
+  height: 18px;
+}
+
+.age-card__button:disabled {
+  cursor: wait;
+}

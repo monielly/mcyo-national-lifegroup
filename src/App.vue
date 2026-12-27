@@ -53,7 +53,10 @@
                 aria-label="Your age"
                 @input="onAgeInput"
               />
-              <button type="submit" class="age-card__button">Enter to my Lifegroup</button>
+              <button type="submit" class="age-card__button" :disabled="buttonLoading">
+                <img v-if="buttonLoading" class="logo-spinner age-card__logo" src="/mcyo.jpg" alt="" aria-hidden="true" />
+                Enter to my Lifegroup
+              </button>
             </div>
             <p v-if="ageError" class="age-card__error">{{ ageError }}</p>
           </div>
@@ -171,6 +174,7 @@ const error = ref('')
 // The age card: names only appear for the age the visitor types, and only delegates of that exact age.
 const ageInput = ref('')
 const ageError = ref('')
+const buttonLoading = ref(false)
 const shownAge = ref(null)
 
 // The delegates of the age entered, as saved by the backend (already split into teams).
@@ -202,7 +206,7 @@ function onAgeInput(event) {
 
 function submitAge() {
   // Ignore a second press while the loader is already showing.
-  if (Loading.isActive) return
+  if (Loading.isActive || buttonLoading.value) return
 
   const age = Number(ageInput.value.trim())
   if (!Number.isInteger(age) || age < 1 || age > 99) {
@@ -212,8 +216,11 @@ function submitAge() {
   }
 
   ageError.value = ''
+  // The button spinner and the full-page loader start together and end together.
+  buttonLoading.value = true
   showLoader('Finding your Lifegroup...')
   setTimeout(() => {
+    buttonLoading.value = false
     shownAge.value = age
     Loading.hide()
   }, LOADER_MS)
