@@ -668,3 +668,20 @@ body::before {
 .page-prev-leave-active {
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
+
+/* Phones: less padding around the page, so it uses more of the screen. */
+@media (max-width: 600px) {
+  .book {
+    padding: 6px;
+    border-radius: 8px;
+  }
+
+  .book__single {
+    min-height: 0;
+    padding: 6px;
+  }
+
+  .book__single-page img {
+    max-height: 82vh;
+  }
+}
