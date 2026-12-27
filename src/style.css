@@ -508,7 +508,7 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 10px 30px;
+  padding: 10px;
   background: #fffdf7;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -606,24 +606,6 @@ body::before {
   letter-spacing: 0.04em;
 }
 
-/* Page numbers at the bottom outer corner: odd pages on the right, even pages on the left. */
-.book__number {
-  position: absolute;
-  bottom: 9px;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-  pointer-events: none;
-}
-
-.book__number--right {
-  right: 14px;
-}
-
-.book__number--left {
-  left: 14px;
-}
-
 /* Phones: one page at a time, full width. */
 .book__single {
   display: flex;
@@ -651,13 +633,6 @@ body::before {
   height: auto;
   max-height: 72vh;
   object-fit: contain;
-}
-
-.book__number--center {
-  position: static;
-  display: block;
-  margin-top: 8px;
-  text-align: center;
 }
 
 .book__text--solo {

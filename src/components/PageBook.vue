@@ -9,7 +9,6 @@
             <p v-else-if="current.kind === 'end'" class="book__text book__text--solo">{{ endText }}</p>
             <template v-else>
               <img :src="current.src" :alt="`${label} page ${current.number}`" decoding="async" />
-              <span class="book__number book__number--center">{{ current.number }}</span>
             </template>
           </div>
         </Transition>
@@ -41,7 +40,6 @@
               :alt="`${label} page ${2 * i + 1}`"
               decoding="async"
             />
-            <span v-if="sheet.front" class="book__number book__number--right">{{ 2 * i + 1 }}</span>
           </div>
           <div class="book__face book__face--back">
             <img
@@ -50,7 +48,6 @@
               :alt="`${label} page ${2 * i + 2}`"
               decoding="async"
             />
-            <span v-if="sheet.back" class="book__number book__number--left">{{ 2 * i + 2 }}</span>
           </div>
         </div>
       </div>
