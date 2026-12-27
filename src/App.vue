@@ -113,9 +113,14 @@
         </template>
       </section>
 
-      <section v-else class="panel" role="tabpanel">
-        <h2 class="panel__title">{{ current.label }}</h2>
-        <p class="panel__text">{{ current.text }}</p>
+      <section v-else-if="active === 'programme'" class="panel" role="tabpanel">
+        <h2 class="panel__title">Programme</h2>
+        <PageBook :pages="programPages" label="Programme" cover-text="MCYO NATIONAL FELLOWSHIP 2026" end-text="~END~" />
+      </section>
+
+      <section v-else-if="active === 'reminders'" class="panel" role="tabpanel">
+        <h2 class="panel__title">Reminders</h2>
+        <PageBook :pages="reminderPages" label="Reminders" cover-text="MCYO NATIONAL FELLOWSHIP 2026" />
       </section>
     </main>
 
@@ -136,12 +141,17 @@
 <script setup>
 import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Loading } from 'quasar'
+import PageBook from './components/PageBook.vue'
 
 const tabs = [
-  { key: 'programme', label: 'Programme', text: 'The programme will be shown here.' },
-  { key: 'reminders', label: 'Reminders', text: 'Reminders will be shown here.' },
-  { key: 'lifegroups', label: 'Lifegroups', text: '' },
+  { key: 'programme', label: 'Programme' },
+  { key: 'reminders', label: 'Reminders' },
+  { key: 'lifegroups', label: 'Lifegroups' },
 ]
+
+// The Programme and Reminders pages, in order (files in public/program and public/reminders).
+const programPages = [1, 2, 3, 4].map((n) => ({ src: `/program/${n}-program.png` }))
+const reminderPages = [1, 2, 3].map((n) => ({ src: `/reminders/${n}-reminder.png` }))
 
 const showWelcome = ref(true)
 const active = ref('programme')
@@ -182,7 +192,6 @@ function enterLifegroup() {
   showLoader('Loading your Lifegroup...')
   setTimeout(() => Loading.hide(), LOADER_MS)
 }
-const current = computed(() => tabs.find((tab) => tab.key === active.value))
 
 // The Per Category/Age list saved by the MCYO backend into this project's public folder.
 const delegates = ref([])

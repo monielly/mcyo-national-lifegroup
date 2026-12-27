@@ -125,11 +125,25 @@ body {
 }
 
 .panel__title {
-  margin: 0 0 12px;
-  font-size: 1.5rem;
+  position: relative;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: normal;
+}
+
+/* A short yellow bar under each tab title. */
+.panel__title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 48px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .panel__text {
@@ -416,4 +430,196 @@ body::before {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Book: a yellow cover, a spine down the middle, and paper pages. Sheets turn over the spine. */
+.book-wrap {
+  outline: none;
+}
+
+.book {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--accent);
+  box-shadow: 0 10px 30px rgba(30, 35, 41, 0.18);
+}
+
+.book__pages {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1.35;
+  perspective: 2400px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.book__half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: #fffdf7;
+}
+
+.book__half--left {
+  left: 0;
+  background: linear-gradient(to left, rgba(30, 35, 41, 0.07), transparent 14%), #fffdf7;
+}
+
+.book__half--right {
+  left: 50%;
+  background: linear-gradient(to right, rgba(30, 35, 41, 0.07), transparent 14%), #fffdf7;
+}
+
+/* The spine: a soft dark line where the pages meet. Lets clicks through to the pages. */
+.book__spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 8px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(30, 35, 41, 0.14), rgba(30, 35, 41, 0.02) 50%, rgba(30, 35, 41, 0.14));
+  pointer-events: none;
+  z-index: 500;
+}
+
+/* A sheet is one leaf of paper, pivoting at the spine. */
+.book__sheet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.book__sheet--turned {
+  transform: rotateY(-180deg);
+}
+
+.book__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 10px 30px;
+  background: #fffdf7;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book__face--back {
+  transform: rotateY(180deg);
+}
+
+.book__face img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.book-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.book-controls__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.book-controls__arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.book-controls__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.book-controls__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.book-controls__dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+  cursor: pointer;
+}
+
+.book-controls__dot--active {
+  background: var(--accent);
+}
+
+.book-controls__count {
+  margin: 10px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Text on the first page (closed book) and on the last page (~END~). */
+.book__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: #1e2329;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+}
+
+/* Page numbers at the bottom outer corner: odd pages on the right, even pages on the left. */
+.book__number {
+  position: absolute;
+  bottom: 9px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.book__number--right {
+  right: 14px;
+}
+
+.book__number--left {
+  left: 14px;
 }
