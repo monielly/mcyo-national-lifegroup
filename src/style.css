@@ -743,3 +743,53 @@ body::before {
     background-position: 0 50%;
   }
 }
+
+/* Previous and next buttons on the left and right edges of the book: half of each sits over the edge. */
+.book-wrap {
+  position: relative;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.book-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1e2329;
+  box-shadow: 0 4px 12px rgba(30, 35, 41, 0.2);
+  cursor: pointer;
+}
+
+.book-nav--prev {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+.book-nav--next {
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+.book-nav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.book-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

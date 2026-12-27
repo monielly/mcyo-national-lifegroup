@@ -1,5 +1,9 @@
 <template>
   <div class="book-wrap" tabindex="0" :aria-label="`${label} book`" @keydown.left.prevent="prev" @keydown.right.prevent="next">
+    <button type="button" class="book-nav book-nav--prev" :disabled="atStart" aria-label="Previous page" @click="prev">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+
     <div class="book">
       <!-- Phones: one page at a time, full width -->
       <div v-if="narrow" class="book__single" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
@@ -69,11 +73,12 @@
       </div>
     </div>
 
-    <div class="book-controls">
-      <button type="button" class="book-controls__arrow" :disabled="atStart" aria-label="Previous page" @click="prev">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-      </button>
 
+    <button type="button" class="book-nav book-nav--next" :disabled="atEnd" aria-label="Next page" @click="next">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+
+    <div class="book-controls">
       <div class="book-controls__dots">
         <template v-if="narrow">
           <button
@@ -98,10 +103,6 @@
           ></button>
         </template>
       </div>
-
-      <button type="button" class="book-controls__arrow" :disabled="atEnd" aria-label="Next page" @click="next">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-      </button>
     </div>
 
     <p class="book-controls__count">{{ countText }}</p>
