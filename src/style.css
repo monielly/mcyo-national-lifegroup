@@ -329,3 +329,8 @@ body::before {
 .age-card__button:disabled {
   cursor: wait;
 }
+
+/* The full-page loader sits a little below the centre of the screen. */
+.q-loading__box {
+  transform: translateY(10vh);
+}
