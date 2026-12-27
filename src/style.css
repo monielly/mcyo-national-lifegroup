@@ -379,3 +379,11 @@ body::before {
 .q-loading__box {
   transform: translateY(10vh);
 }
+
+/* On phones the Enter button takes the full width of the age card. */
+@media (max-width: 480px) {
+  .age-card__button {
+    width: 100%;
+    justify-content: center;
+  }
+}
