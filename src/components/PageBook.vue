@@ -8,7 +8,7 @@
             <p v-if="current.kind === 'cover'" class="book__text book__text--solo">{{ coverText }}</p>
             <p v-else-if="current.kind === 'end'" class="book__text book__text--solo">{{ endText }}</p>
             <template v-else>
-              <div v-if="!isLoaded(current.src)" class="book__skeleton book__skeleton--single" aria-hidden="true"></div>
+              <PageSkeleton v-if="!isLoaded(current.src)" class="book__skeleton book__skeleton--single" single />
               <img
                 :src="current.src"
                 :alt="`${label} page ${current.number}`"
@@ -42,7 +42,7 @@
           :style="{ zIndex: zIndexOf(i) }"
         >
           <div class="book__face book__face--front">
-            <div v-if="nearby(i) && sheet.front && !isLoaded(sheet.front.src)" class="book__skeleton" aria-hidden="true"></div>
+            <PageSkeleton v-if="nearby(i) && sheet.front && !isLoaded(sheet.front.src)" class="book__skeleton" />
             <img
               v-if="nearby(i) && sheet.front"
               :src="sheet.front.src"
@@ -54,7 +54,7 @@
             />
           </div>
           <div class="book__face book__face--back">
-            <div v-if="nearby(i) && sheet.back && !isLoaded(sheet.back.src)" class="book__skeleton" aria-hidden="true"></div>
+            <PageSkeleton v-if="nearby(i) && sheet.back && !isLoaded(sheet.back.src)" class="book__skeleton" />
             <img
               v-if="nearby(i) && sheet.back"
               :src="sheet.back.src"
@@ -110,6 +110,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import PageSkeleton from './PageSkeleton.vue'
 
 const props = defineProps({
   // The pages in order: [{ src: '/program/1-program.png' }, ...]. Two pages make one sheet: page 1 front, page 2 back.
