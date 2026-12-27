@@ -623,3 +623,73 @@ body::before {
 .book__number--left {
   left: 14px;
 }
+
+/* Phones: one page at a time, full width. */
+.book__single {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  padding: 14px;
+  border-radius: 4px;
+  background: #fffdf7;
+  overflow: hidden;
+}
+
+.book__single-page {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.book__single-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72vh;
+  object-fit: contain;
+}
+
+.book__number--center {
+  position: static;
+  display: block;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.book__text--solo {
+  position: relative;
+  inset: auto;
+  min-height: 50vh;
+}
+
+/* Page turn on phones: the page slides in from the side it is turning towards. */
+.page-next-enter-from {
+  opacity: 0;
+  transform: translateX(32px);
+}
+
+.page-next-leave-to {
+  opacity: 0;
+  transform: translateX(-32px);
+}
+
+.page-prev-enter-from {
+  opacity: 0;
+  transform: translateX(-32px);
+}
+
+.page-prev-leave-to {
+  opacity: 0;
+  transform: translateX(32px);
+}
+
+.page-next-enter-active,
+.page-next-leave-active,
+.page-prev-enter-active,
+.page-prev-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}

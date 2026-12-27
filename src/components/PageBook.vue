@@ -1,7 +1,22 @@
 <template>
   <div class="book-wrap" tabindex="0" :aria-label="`${label} book`" @keydown.left.prevent="prev" @keydown.right.prevent="next">
     <div class="book">
-      <div class="book__pages" @click="onPageClick" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+      <!-- Phones: one page at a time, full width -->
+      <div v-if="narrow" class="book__single" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+        <Transition :name="direction" mode="out-in">
+          <div :key="step" class="book__single-page">
+            <p v-if="current.kind === 'cover'" class="book__text book__text--solo">{{ coverText }}</p>
+            <p v-else-if="current.kind === 'end'" class="book__text book__text--solo">{{ endText }}</p>
+            <template v-else>
+              <img :src="current.src" :alt="`${label} page ${current.number}`" decoding="async" />
+              <span class="book__number book__number--center">{{ current.number }}</span>
+            </template>
+          </div>
+        </Transition>
+      </div>
+
+      <!-- Tablets and computers: two pages side by side -->
+      <div v-else class="book__pages" @click="onPageClick" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
         <!-- The paper under the sheets: left and right halves with the spine between them -->
         <div class="book__half book__half--left">
           <p v-if="turned === 0" class="book__text">{{ coverText }}</p>
@@ -42,23 +57,36 @@
     </div>
 
     <div class="book-controls">
-      <button type="button" class="book-controls__arrow" :disabled="turned === 0" aria-label="Previous page" @click="prev">
+      <button type="button" class="book-controls__arrow" :disabled="atStart" aria-label="Previous page" @click="prev">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
       </button>
 
       <div class="book-controls__dots">
-        <button
-          v-for="n in lastTurn + 1"
-          :key="n"
-          type="button"
-          class="book-controls__dot"
-          :class="{ 'book-controls__dot--active': n - 1 === turned }"
-          :aria-label="`Go to spread ${n}`"
-          @click="setTurned(n - 1)"
-        ></button>
+        <template v-if="narrow">
+          <button
+            v-for="(item, i) in singleSteps"
+            :key="i"
+            type="button"
+            class="book-controls__dot"
+            :class="{ 'book-controls__dot--active': i === step }"
+            :aria-label="`Go to page ${i + 1}`"
+            @click="goStep(i)"
+          ></button>
+        </template>
+        <template v-else>
+          <button
+            v-for="n in lastTurn + 1"
+            :key="n"
+            type="button"
+            class="book-controls__dot"
+            :class="{ 'book-controls__dot--active': n - 1 === turned }"
+            :aria-label="`Go to spread ${n}`"
+            @click="setTurned(n - 1)"
+          ></button>
+        </template>
       </div>
 
-      <button type="button" class="book-controls__arrow" :disabled="turned === lastTurn" aria-label="Next page" @click="next">
+      <button type="button" class="book-controls__arrow" :disabled="atEnd" aria-label="Next page" @click="next">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
       </button>
     </div>
@@ -124,22 +152,58 @@ function setTurned(n) {
   }, TURN_MS)
 }
 
+// Phones show one page at a time. Tablets and computers show the open book.
+const mobile = window.matchMedia('(max-width: 600px)')
+const narrow = ref(mobile.matches)
+
+function onMediaChange(event) {
+  narrow.value = event.matches
+}
+
+mobile.addEventListener('change', onMediaChange)
+
+// On phones: the cover, then each page, then the end (if there is one).
+const singleSteps = computed(() => {
+  const steps = [{ kind: 'cover' }]
+  props.pages.forEach((page, i) => steps.push({ kind: 'page', src: page.src, number: i + 1 }))
+  if (props.endText) steps.push({ kind: 'end' })
+  return steps
+})
+
+const step = ref(0)
+const direction = ref('page-next')
+const current = computed(() => singleSteps.value[step.value])
+
+function goStep(i) {
+  const target = Math.min(Math.max(i, 0), singleSteps.value.length - 1)
+  if (target === step.value) return
+  direction.value = target > step.value ? 'page-next' : 'page-prev'
+  step.value = target
+}
+
 function next() {
-  setTurned(turned.value + 1)
+  if (narrow.value) goStep(step.value + 1)
+  else setTurned(turned.value + 1)
 }
 
 function prev() {
-  setTurned(turned.value - 1)
+  if (narrow.value) goStep(step.value - 1)
+  else setTurned(turned.value - 1)
 }
 
-// Clicking the right half turns forward, the left half turns back.
+const atStart = computed(() => (narrow.value ? step.value === 0 : turned.value === 0))
+const atEnd = computed(() =>
+  narrow.value ? step.value === singleSteps.value.length - 1 : turned.value === lastTurn.value,
+)
+
+// Clicking the right half turns forward, the left half turns back (tablets and computers).
 function onPageClick(event) {
   const box = event.currentTarget.getBoundingClientRect()
   if (event.clientX < box.left + box.width / 2) prev()
   else next()
 }
 
-// Swipe left or right on a phone to turn the page. A short move is ignored.
+// Swipe left or right to turn the page. A short move is ignored.
 const SWIPE_MIN_PX = 50
 let touchStartX = 0
 
@@ -154,8 +218,8 @@ function onTouchEnd(event) {
   else prev()
 }
 
-// The page numbers on the spread that is open.
-const countText = computed(() => {
+// The page numbers on the spread that is open (tablets and computers).
+const spreadCountText = computed(() => {
   const total = props.pages.length
   const shown = []
   if (turned.value > 0 && 2 * turned.value <= total) shown.push(2 * turned.value)
@@ -166,7 +230,17 @@ const countText = computed(() => {
   return 'The end'
 })
 
+const singleCountText = computed(() => {
+  const item = current.value
+  if (item.kind === 'cover') return 'Start'
+  if (item.kind === 'end') return 'The end'
+  return `Page ${item.number} of ${props.pages.length}`
+})
+
+const countText = computed(() => (narrow.value ? singleCountText.value : spreadCountText.value))
+
 onBeforeUnmount(() => {
   clearTimeout(clearTimer)
+  mobile.removeEventListener('change', onMediaChange)
 })
 </script>
