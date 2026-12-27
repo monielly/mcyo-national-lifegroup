@@ -47,10 +47,21 @@ body {
 
 .topbar__title {
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.2;
+  letter-spacing: 0.02em;
 }
 
+/* The words of the title: a dark-to-blue gradient. */
+.topbar__word {
+  background: linear-gradient(90deg, #1e2329 0%, #1e6fd9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* The "L" and the "g" keep their own colours. */
 .topbar__letter {
   color: #1e6fd9;
 }

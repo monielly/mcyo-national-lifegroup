@@ -16,7 +16,10 @@
     <header class="topbar">
       <img class="topbar__logo" src="/mcyo.jpg" alt="MCYO logo" />
       <div class="topbar__text">
-        <div class="topbar__title">The <span class="topbar__letter topbar__letter--red">L</span>ife<span class="topbar__letter">g</span>roup</div>
+        <div class="topbar__title">
+          <span class="topbar__word">The</span>
+          <span class="topbar__letter topbar__letter--red">L</span><span class="topbar__word">ife</span><span class="topbar__letter">g</span><span class="topbar__word">roup</span>
+        </div>
         <div class="topbar__subtitle">by MCYO</div>
       </div>
     </header>
