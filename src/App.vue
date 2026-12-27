@@ -15,7 +15,10 @@
 
     <header class="topbar">
       <img class="topbar__logo" src="/mcyo.jpg" alt="MCYO logo" />
-      <div class="topbar__title">Lifegroup</div>
+      <div class="topbar__text">
+        <div class="topbar__title">The <span class="topbar__letter topbar__letter--red">L</span>ife<span class="topbar__letter">g</span>roup</div>
+        <div class="topbar__subtitle">by MCYO</div>
+      </div>
     </header>
 
     <main class="page">
@@ -145,8 +148,8 @@ const LogoSpinner = {
   },
 }
 
-// The full-page loader shows for 3 seconds, then the page.
-const LOADER_MS = 3000
+// The full-page loader shows for 2 seconds, then the page.
+const LOADER_MS = 2000
 
 function showLoader(message) {
   Loading.show({

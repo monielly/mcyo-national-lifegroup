@@ -38,9 +38,37 @@ body {
   object-fit: contain;
 }
 
+.topbar__text {
+  display: flex;
+  flex-direction: column;
+  padding-left: 8px;
+  border-left: 3px solid var(--muted);
+}
+
 .topbar__title {
-  font-size: 1.2rem;
+  font-size: 1.6rem;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+.topbar__letter {
+  color: #1e6fd9;
+}
+
+
+.topbar__letter--red {
+  color: #dc2626;
+}
+
+.topbar__subtitle {
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .page {
