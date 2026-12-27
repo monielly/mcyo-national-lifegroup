@@ -70,11 +70,11 @@
 
         <template v-if="shownAge !== null">
           <div class="age-result">
-            <p class="panel__text">
-              Age {{ shownAge }}: {{ matches.length }} {{ matches.length === 1 ? 'delegate' : 'delegates' }},
-              {{ teams.length }} {{ teams.length === 1 ? 'team' : 'teams' }}
-            </p>
-            <button type="button" class="link-button" @click="resetAge">Change age</button>
+            <ul class="age-result__summary">
+              <li>Age: <span class="age-result__value">{{ shownAge }}</span></li>
+              <li>Delegates: <span class="age-result__value">{{ matches.length }}</span></li>
+              <li>Teams: <span class="age-result__value">{{ teams.length }}</span></li>
+            </ul>
           </div>
 
           <p v-if="loading" class="panel__text">Loading...</p>
@@ -230,12 +230,6 @@ function submitAge() {
     shownAge.value = age
     Loading.hide()
   }, LOADER_MS)
-}
-
-function resetAge() {
-  ageInput.value = ''
-  ageError.value = ''
-  shownAge.value = null
 }
 
 async function loadDelegates() {
