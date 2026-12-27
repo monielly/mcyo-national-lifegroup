@@ -118,11 +118,23 @@
         <p class="panel__text">{{ current.text }}</p>
       </section>
     </main>
+
+    <button
+      v-if="showToTop"
+      type="button"
+      class="to-top"
+      aria-label="Back to top"
+      @click="scrollToTop"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </button>
   </div>
 </template>
 
 <script setup>
-import { computed, h, onMounted, ref } from 'vue'
+import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Loading } from 'quasar'
 
 const tabs = [
@@ -251,5 +263,23 @@ async function loadDelegates() {
   }
 }
 
-onMounted(loadDelegates)
+// The back-to-top arrow shows once the page is scrolled down.
+const showToTop = ref(false)
+
+function onScroll() {
+  showToTop.value = window.scrollY > 200
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+onMounted(() => {
+  loadDelegates()
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+})
 </script>

@@ -387,3 +387,33 @@ body::before {
     justify-content: center;
   }
 }
+
+/* Back to top: a round yellow arrow in the bottom-right corner, shown once the page is scrolled down. */
+.to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(30, 35, 41, 0.18);
+  cursor: pointer;
+}
+
+/* A line arrow pointing up. */
+.to-top svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
