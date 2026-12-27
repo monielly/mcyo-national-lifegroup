@@ -685,3 +685,34 @@ body::before {
     max-height: 82vh;
   }
 }
+
+/* Skeleton placeholder: a grey shimmer where a page image is still loading. */
+.book__skeleton {
+  position: absolute;
+  inset: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #eceff3 25%, #f7f8fa 37%, #eceff3 63%);
+  background-size: 400% 100%;
+  animation: book-shimmer 1.4s ease infinite;
+}
+
+.book__skeleton--single {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}
+
+/* The image stays in place (so it can load) but is hidden until it has loaded. */
+.book__img--pending {
+  opacity: 0;
+}
+
+@keyframes book-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}

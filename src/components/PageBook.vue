@@ -8,7 +8,15 @@
             <p v-if="current.kind === 'cover'" class="book__text book__text--solo">{{ coverText }}</p>
             <p v-else-if="current.kind === 'end'" class="book__text book__text--solo">{{ endText }}</p>
             <template v-else>
-              <img :src="current.src" :alt="`${label} page ${current.number}`" decoding="async" />
+              <div v-if="!isLoaded(current.src)" class="book__skeleton book__skeleton--single" aria-hidden="true"></div>
+              <img
+                :src="current.src"
+                :alt="`${label} page ${current.number}`"
+                :class="{ 'book__img--pending': !isLoaded(current.src) }"
+                decoding="async"
+                @load="markLoaded(current.src)"
+                @error="markLoaded(current.src)"
+              />
             </template>
           </div>
         </Transition>
@@ -34,19 +42,27 @@
           :style="{ zIndex: zIndexOf(i) }"
         >
           <div class="book__face book__face--front">
+            <div v-if="nearby(i) && sheet.front && !isLoaded(sheet.front.src)" class="book__skeleton" aria-hidden="true"></div>
             <img
               v-if="nearby(i) && sheet.front"
               :src="sheet.front.src"
               :alt="`${label} page ${2 * i + 1}`"
+              :class="{ 'book__img--pending': !isLoaded(sheet.front.src) }"
               decoding="async"
+              @load="markLoaded(sheet.front.src)"
+              @error="markLoaded(sheet.front.src)"
             />
           </div>
           <div class="book__face book__face--back">
+            <div v-if="nearby(i) && sheet.back && !isLoaded(sheet.back.src)" class="book__skeleton" aria-hidden="true"></div>
             <img
               v-if="nearby(i) && sheet.back"
               :src="sheet.back.src"
               :alt="`${label} page ${2 * i + 2}`"
+              :class="{ 'book__img--pending': !isLoaded(sheet.back.src) }"
               decoding="async"
+              @load="markLoaded(sheet.back.src)"
+              @error="markLoaded(sheet.back.src)"
             />
           </div>
         </div>
@@ -93,7 +109,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 
 const props = defineProps({
   // The pages in order: [{ src: '/program/1-program.png' }, ...]. Two pages make one sheet: page 1 front, page 2 back.
@@ -103,6 +119,17 @@ const props = defineProps({
   coverText: { type: String, default: '' },
   endText: { type: String, default: '' },
 })
+
+// The image addresses that have finished loading (or failed). Until then, a shimmer placeholder shows.
+const loadedSrcs = reactive(new Set())
+
+function isLoaded(src) {
+  return loadedSrcs.has(src)
+}
+
+function markLoaded(src) {
+  loadedSrcs.add(src)
+}
 
 const sheets = computed(() => {
   const list = []
