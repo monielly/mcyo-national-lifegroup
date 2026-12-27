@@ -1,5 +1,18 @@
 <template>
   <div class="app">
+    <div v-if="showWelcome" class="welcome-splash" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div class="welcome-card">
+        <img class="welcome-card__logo" src="/mcyo.jpg" alt="MCYO logo" />
+        <h1 id="welcome-title" class="welcome-card__title">Welcome to the Lifegroup</h1>
+        <p class="welcome-card__text">MCYO National Fellowship - 2026</p>
+        <p class="welcome-card__details">
+          Find your Lifegroup: open the Lifegroups tab, enter your age, and see your team and its members.
+        </p>
+        <button type="button" class="welcome-card__button" @click="enterLifegroup">Let's get started!</button>
+      </div>
+    </div>
+
+
     <header class="topbar">
       <img class="topbar__logo" src="/mcyo.jpg" alt="MCYO logo" />
       <div class="topbar__title">Lifegroup</div>
@@ -21,7 +34,77 @@
         </button>
       </nav>
 
-      <section class="panel" role="tabpanel">
+      <section v-if="active === 'lifegroups'" class="panel" role="tabpanel">
+        <h2 class="panel__title">Lifegroups</h2>
+
+        <form class="age-card" @submit.prevent="submitAge">
+          <div class="age-card__header">What is your age?</div>
+          <div class="age-card__body">
+            <div class="age-card__row">
+              <input
+                id="age-input"
+                :value="ageInput"
+                class="age-card__input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="2"
+                placeholder="e.g. 12"
+                aria-label="Your age"
+                @input="onAgeInput"
+              />
+              <button type="submit" class="age-card__button">Enter to my Lifegroup</button>
+            </div>
+            <p v-if="ageError" class="age-card__error">{{ ageError }}</p>
+          </div>
+        </form>
+
+        <template v-if="shownAge !== null">
+          <div class="age-result">
+            <p class="panel__text">
+              Age {{ shownAge }}: {{ matches.length }} {{ matches.length === 1 ? 'delegate' : 'delegates' }},
+              {{ teams.length }} {{ teams.length === 1 ? 'team' : 'teams' }}
+            </p>
+            <button type="button" class="link-button" @click="resetAge">Change age</button>
+          </div>
+
+          <p v-if="loading" class="panel__text">Loading...</p>
+          <p v-else-if="error" class="panel__text">{{ error }}</p>
+          <p v-else-if="matches.length === 0" class="panel__text">No delegates aged {{ shownAge }}.</p>
+          <div v-else>
+            <div v-for="team in teams" :key="team.number" class="team-card">
+              <div class="team-card__header" :style="{ background: team.color }">
+                <span>Team {{ team.number }}</span>
+                <span>{{ team.members.length }} {{ team.members.length === 1 ? 'delegate' : 'delegates' }}</span>
+              </div>
+              <div class="table-wrap">
+                <table class="delegates">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Fullname</th>
+                      <th>Nickname</th>
+                      <th>Church</th>
+                      <th>District</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(delegate, index) in team.members" :key="index">
+                      <td>{{ index + 1 }}</td>
+                      <td>{{ delegate.fullname }}</td>
+                      <td>{{ delegate.nickname }}</td>
+                      <td>{{ delegate.church }}</td>
+                      <td>{{ delegate.district }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <section v-else class="panel" role="tabpanel">
         <h2 class="panel__title">{{ current.label }}</h2>
         <p class="panel__text">{{ current.text }}</p>
       </section>
@@ -30,14 +113,136 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, h, onMounted, ref } from 'vue'
+import { Loading } from 'quasar'
 
 const tabs = [
   { key: 'programme', label: 'Programme', text: 'The programme will be shown here.' },
   { key: 'reminders', label: 'Reminders', text: 'Reminders will be shown here.' },
-  { key: 'lifegroups', label: 'Lifegroups', text: 'Lifegroups will be shown here.' },
+  { key: 'lifegroups', label: 'Lifegroups', text: '' },
 ]
 
+const showWelcome = ref(true)
 const active = ref('programme')
+
+// The MCYO logo, turning in place, used as the loader's spinner.
+const LogoSpinner = {
+  props: {
+    size: { type: [String, Number], default: 72 },
+    color: { type: String, default: '' },
+  },
+  render() {
+    const px = typeof this.size === 'number' ? `${this.size}px` : this.size
+    return h('img', {
+      src: '/mcyo.jpg',
+      alt: 'MCYO logo',
+      class: 'logo-spinner',
+      style: { width: px, height: px },
+    })
+  },
+}
+
+// The full-page loader shows for 3 seconds, then the page.
+const LOADER_MS = 3000
+
+function showLoader(message) {
+  Loading.show({
+    spinner: LogoSpinner,
+    spinnerSize: 72,
+    spinnerColor: 'primary',
+    backgroundColor: 'rgba(20, 20, 20, 0.85)',
+    message,
+    messageColor: 'white',
+  })
+}
+
+function enterLifegroup() {
+  showWelcome.value = false
+  showLoader('Loading your Lifegroup...')
+  setTimeout(() => Loading.hide(), LOADER_MS)
+}
 const current = computed(() => tabs.find((tab) => tab.key === active.value))
+
+// The Per Category/Age list saved by the MCYO backend into this project's public folder.
+const delegates = ref([])
+const loading = ref(false)
+const error = ref('')
+
+// The age card: names only appear for the age the visitor types, and only delegates of that exact age.
+const ageInput = ref('')
+const ageError = ref('')
+const shownAge = ref(null)
+
+// The delegates of the age entered, as saved by the backend (already split into teams).
+const matches = computed(() => {
+  if (shownAge.value === null) return []
+  return delegates.value.filter((delegate) => Number(delegate.age) === shownAge.value)
+})
+
+// Teams for the age entered: the backend gives each delegate a team number and team colour.
+const teams = computed(() => {
+  const byTeam = new Map()
+
+  for (const delegate of matches.value) {
+    if (!byTeam.has(delegate.team)) {
+      byTeam.set(delegate.team, { number: delegate.team, color: delegate.team_color, members: [] })
+    }
+    byTeam.get(delegate.team).members.push(delegate)
+  }
+
+  return [...byTeam.values()].sort((a, b) => a.number - b.number)
+})
+
+// Whole numbers only: any other character typed or pasted is dropped as it is entered.
+function onAgeInput(event) {
+  const digits = event.target.value.replace(/\D/g, '')
+  event.target.value = digits
+  ageInput.value = digits
+}
+
+function submitAge() {
+  // Ignore a second press while the loader is already showing.
+  if (Loading.isActive) return
+
+  const age = Number(ageInput.value.trim())
+  if (!Number.isInteger(age) || age < 1 || age > 99) {
+    ageError.value = 'Enter an age from 1 to 99.'
+    shownAge.value = null
+    return
+  }
+
+  ageError.value = ''
+  showLoader('Finding your Lifegroup...')
+  setTimeout(() => {
+    shownAge.value = age
+    Loading.hide()
+  }, LOADER_MS)
+}
+
+function resetAge() {
+  ageInput.value = ''
+  ageError.value = ''
+  shownAge.value = null
+}
+
+async function loadDelegates() {
+  loading.value = true
+  error.value = ''
+  try {
+    const res = await fetch(`/per-category-age.json?t=${Date.now()}`, { cache: 'no-store' })
+    // The dev server answers a missing file with the page itself, so check for JSON, not just the status.
+    const isJson = (res.headers.get('content-type') || '').includes('json')
+    if (!res.ok || !isJson) {
+      error.value = 'No list has been saved yet.'
+      return
+    }
+    delegates.value = await res.json()
+  } catch {
+    error.value = 'The list could not be loaded.'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadDelegates)
 </script>
